@@ -1,4 +1,5 @@
 // Import the Fastify framework
+import process from "node:process";
 import Fastify from "fastify";
 import { config } from "./config/index.js";
 

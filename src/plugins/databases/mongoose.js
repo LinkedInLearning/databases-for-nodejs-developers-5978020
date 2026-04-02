@@ -1,4 +1,5 @@
 import fp from "fastify-plugin";
+import mongoose from "mongoose";
 
 async function mongoosePlugin(fastify, config) {
   let mongoStatus = "disconnected";
@@ -8,7 +9,14 @@ async function mongoosePlugin(fastify, config) {
   fastify.decorate("mongoStatus", () => mongoStatus);
 
   // TODO: Connect to MongoDB
-
+  try {
+    await mongoose.connect(config.uri, config.options);
+    mongoStatus = "connected";
+    fastify.log.info("Connected to MongoDB");
+  } catch (err) {
+    mongoStatus = "error";
+    fastify.log.error("Failed to connect to MongoDB", err);
+  }
   // Graceful shutdown
   fastify.addHook("onClose", async (fastifyInstance, done) => {
     mongoStatus = "disconnected";

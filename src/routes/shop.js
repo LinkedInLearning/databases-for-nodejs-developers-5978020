@@ -12,7 +12,9 @@ export default async function (fastify) {
     // Fetch all unique tags for filtering
     const tags = await fastify.Item.distinct("tags");
 
-    const totalPages = Math.ceil((await fastify.Item.countDocuments()) / limit);
+    const totalPages = Math.ceil(
+      (await fastify.Item.countDocuments(query)) / limit
+    );
 
     // Render the shop view with paginated items and tags
     return reply.view("shop.ejs", {

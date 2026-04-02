@@ -1,13 +1,8 @@
 export default async function (fastify) {
   // Route to display and manage items
   fastify.get("/", async (request, reply) => {
-    // Placeholder for fetching items from the database
-    const items = [
-      // Example data, replace with database query
-      { id: "1", sku: "1001", name: "Example Item 1", price: 10.99 },
-      { id: "2", sku: "1002", name: "Example Item 2", price: 15.49 }
-    ];
-
+    // fetch all items from the database
+    const items = await fastify.Item.find({});
     return reply.view("admin/item.ejs", {
       title: "Manage Items",
       currentPath: "/admin/item",
@@ -17,13 +12,25 @@ export default async function (fastify) {
 
   // Route to create or edit an item
   fastify.post("/", async (request, reply) => {
-    const { itemId, sku, name, price } = request.body;
+    const { itemId, sku, name, price, tags } = request.body;
+    //parsing tags into an array
+    const parsedTags = tags ? tags.split(",").map((tag) => tag.trim()) : [];
 
     // Placeholder logic to create or update an item
     if (itemId) {
-      fastify.log.info(`Updating item ${itemId}:`, { sku, name, price });
+      fastify.log.info(`Updating item ${itemId}:`, {
+        sku,
+        name,
+        price,
+        tags: parsedTags
+      });
     } else {
-      fastify.log.info(`Creating new item:`, { sku, name, price });
+      fastify.log.info(`Creating new item:`, {
+        sku,
+        name,
+        price,
+        tags: parsedTags
+      });
     }
 
     return reply.redirect("/admin/item");
@@ -43,8 +50,8 @@ export default async function (fastify) {
   fastify.get("/:id", async (request, reply) => {
     const { id } = request.params;
 
-    // Placeholder for fetching a single item from the database
-    const item = { id, sku: "1001", name: "Example Item 1", price: 10.99 };
+    //fetching a single item from the database
+    const item = await fastify.Item.findById(id);
 
     return reply.view("admin/item.ejs", {
       title: "Edit Item",

@@ -17,7 +17,7 @@ export default async function (fastify) {
 
   // Route to create or edit an item
   fastify.post("/", async (request, reply) => {
-    const { itemId, sku, name, price } = request.body;
+    const { itemId, sku, name, price, parsedTags } = request.body;
 
     // Placeholder logic to create or update an item
     if (itemId) {

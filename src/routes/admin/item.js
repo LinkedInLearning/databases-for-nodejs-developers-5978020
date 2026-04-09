@@ -21,10 +21,21 @@ export default async function (fastify) {
 
     // Placeholder logic to create or update an item
     if (itemId) {
-      fastify.log.info(`Updating item ${itemId}:`, { sku, name, price });
-    } else {
-      fastify.log.info(`Creating new item:`, { sku, name, price });
+      fastify.log.info(`Updating item ${itemId}:`, {
+        sku,
+        name,
+        price,
+        tags: parsedTags
+      });
+    } else { await fastify.Item.create({ sku, name, price, tags: parsedTags });
+      fastify.log.info(`created new item: ${name}`);
     }
+    request.session.set("messages", [
+      {
+        type: "success",
+        text: itemId ? "Item updated successfully!" : "item saved successfully"
+      }
+    ]);
 
     return reply.redirect("/admin/item");
   });
